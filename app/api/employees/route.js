@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
@@ -15,13 +14,11 @@ export async function GET() {
     if (!admin) {
       return NextResponse.json(
         { success: false, message: "Unauthorized access." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
-    const employees = await Employee.find()
-      .sort({ createdAt: -1 })
-      .lean();
+    const employees = await Employee.find().sort({ createdAt: -1 }).lean();
 
     return NextResponse.json({
       success: true,
@@ -33,7 +30,7 @@ export async function GET() {
 
     return NextResponse.json(
       { success: false, message: "Unable to fetch employees." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -48,7 +45,7 @@ export async function POST(request) {
     if (!admin) {
       return NextResponse.json(
         { success: false, message: "Unauthorized access." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -69,11 +66,12 @@ export async function POST(request) {
       benchStartDate,
     } = body;
 
+    // Required field validation
     if (
-      !employeeId ||
-      !name ||
-      !email ||
-      !contactNumber ||
+      !employeeId?.trim() ||
+      !name?.trim() ||
+      !email?.trim() ||
+      !contactNumber?.trim() ||
       !joiningDate
     ) {
       return NextResponse.json(
@@ -81,37 +79,73 @@ export async function POST(request) {
           success: false,
           message: "Please provide all required employee details.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
+    // Format Employee ID
+    const formattedEmployeeId = employeeId.trim().toUpperCase();
+
+    if (!/^CI\d+$/i.test(formattedEmployeeId)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Employee ID must start with CI (e.g. CI001).",
+        },
+        { status: 400 },
+      );
+    }
+
+    // Check duplicate Employee ID
     const existingEmployee = await Employee.findOne({
-      employeeId: employeeId.trim().toUpperCase(),
+      employeeId: formattedEmployeeId,
     });
 
     if (existingEmployee) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Employee ID already exists.",
-        },
-        { status: 409 }
+        { success: false, message: "Employee ID already exists." },
+        { status: 409 },
       );
     }
 
+    // Validate dates
+    const joining = new Date(joiningDate);
+
+    if (Number.isNaN(joining.getTime())) {
+      return NextResponse.json(
+        { success: false, message: "Invalid joining date." },
+        { status: 400 },
+      );
+    }
+
+    const benchDate = benchStartDate ? new Date(benchStartDate) : null;
+
+    if (benchDate && Number.isNaN(benchDate.getTime())) {
+      return NextResponse.json(
+        { success: false, message: "Invalid bench start date." },
+        { status: 400 },
+      );
+    }
+
+    // Create employee
     const employee = await Employee.create({
-      employeeId,
-      name,
-      email,
-      contactNumber,
-      bloodGroup,
-      currentAddress,
-      permanentAddress,
-      experience,
-      skills,
-      designation,
-      joiningDate,
-      benchStartDate,
+      employeeId: formattedEmployeeId,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      contactNumber: contactNumber.trim(),
+      bloodGroup: bloodGroup || "",
+
+      // Structured addresses
+      currentAddress: currentAddress || {},
+      permanentAddress: permanentAddress || {},
+
+      experience: Number(experience) || 0,
+      skills: Array.isArray(skills)
+        ? skills.map((skill) => String(skill).trim()).filter(Boolean)
+        : [],
+      designation: designation || "",
+      joiningDate: joining,
+      benchStartDate: benchDate,
       status: "BENCH",
       createdBy: admin.id,
     });
@@ -122,7 +156,7 @@ export async function POST(request) {
         message: "Employee added successfully.",
         employee,
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Add employee error:", error);
@@ -130,13 +164,13 @@ export async function POST(request) {
     if (error.code === 11000) {
       return NextResponse.json(
         { success: false, message: "Employee ID already exists." },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
     return NextResponse.json(
       { success: false, message: "Unable to add employee." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

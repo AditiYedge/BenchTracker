@@ -1,9 +1,38 @@
-
 import mongoose from "mongoose";
+
+const addressSchema = new mongoose.Schema(
+  {
+    roadNumber: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    street: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    village: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    district: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    pincode: {
+      type: Number,
+      default: "",
+      trim: true,
+    },
+  },
+  { _id: false },
+);
 
 const employeeSchema = new mongoose.Schema(
   {
-    // Basic Information
     employeeId: {
       type: String,
       required: true,
@@ -21,36 +50,31 @@ const employeeSchema = new mongoose.Schema(
     email: {
       type: String,
       required: true,
-      lowercase: true,
       trim: true,
+      lowercase: true,
     },
 
     contactNumber: {
       type: String,
       required: true,
-      trim: true,
+      match: [/^[0-9]{10}$/, "Contact number must be exactly 10 digits."],
     },
 
     bloodGroup: {
       type: String,
       default: "",
-      trim: true,
     },
 
-    // Address Information
     currentAddress: {
-      type: String,
-      default: "",
-      trim: true,
+      type: addressSchema,
+      default: () => ({}),
     },
 
     permanentAddress: {
-      type: String,
-      default: "",
-      trim: true,
+      type: addressSchema,
+      default: () => ({}),
     },
 
-    // Professional Information
     experience: {
       type: Number,
       default: 0,
@@ -65,10 +89,8 @@ const employeeSchema = new mongoose.Schema(
     designation: {
       type: String,
       default: "",
-      trim: true,
     },
 
-    // Employment and Bench Information
     joiningDate: {
       type: Date,
       required: true,
@@ -93,11 +115,10 @@ const employeeSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const Employee =
-  mongoose.models.Employee ||
-  mongoose.model("Employee", employeeSchema);
+  mongoose.models.Employee || mongoose.model("Employee", employeeSchema);
 
 export default Employee;

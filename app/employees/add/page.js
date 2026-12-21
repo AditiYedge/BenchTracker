@@ -1,16 +1,10 @@
-
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./add-employee.module.css";
 
-const steps = [
-  "Personal",
-  "Address",
-  "Professional",
-  "Employment",
-];
+const steps = ["Personal", "Address", "Professional", "Employment"];
 
 const addressFields = [
   ["roadNumber", "Road / Route Number", "Enter road or route number"],
@@ -32,6 +26,7 @@ export default function AddEmployeePage() {
   const router = useRouter();
 
   const [step, setStep] = useState(0);
+  const [sameAsCurrent, setSameAsCurrent] = useState(false);
 
   const [formData, setFormData] = useState({
     employeeId: "",
@@ -49,6 +44,7 @@ export default function AddEmployeePage() {
 
     joiningDate: "",
     benchStartDate: "",
+    status: "BENCH",
   });
 
   const [loading, setLoading] = useState(false);
@@ -63,14 +59,37 @@ export default function AddEmployeePage() {
     }));
   }
 
+  // Handle current and permanent address changes
   function handleAddressChange(addressType, field, value) {
-    setFormData((previous) => ({
-      ...previous,
-      [addressType]: {
+    setFormData((previous) => {
+      const updatedAddress = {
         ...previous[addressType],
         [field]: value,
-      },
-    }));
+      };
+
+      return {
+        ...previous,
+        [addressType]: updatedAddress,
+
+        ...(addressType === "currentAddress" && sameAsCurrent
+          ? { permanentAddress: { ...updatedAddress } }
+          : {}),
+      };
+    });
+  }
+
+  // Copy current address to permanent address
+  function handleSameAddress(event) {
+    const checked = event.target.checked;
+
+    setSameAsCurrent(checked);
+
+    if (checked) {
+      setFormData((previous) => ({
+        ...previous,
+        permanentAddress: { ...previous.currentAddress },
+      }));
+    }
   }
 
   function nextStep() {
@@ -134,15 +153,23 @@ export default function AddEmployeePage() {
     }
   }
 
+  // Reusable address fields
   function renderAddress(addressType) {
+    const isPermanent = addressType === "permanentAddress";
+
     return (
       <div className={styles.formGrid}>
         {addressFields.map(([name, label, placeholder]) => (
-          <div className={styles.field} key={`${addressType}-${name}`}>
+          <div
+            className={`${styles.field} ${
+              name === "pincode" ? styles.fullWidth : ""
+            }`}
+            key={`${addressType}-${name}`}
+          >
             <label>{label}</label>
 
             <input
-              type={name === "pincode" ? "text" : "text"}
+              type="text"
               value={formData[addressType][name]}
               onChange={(event) => {
                 const value =
@@ -155,6 +182,7 @@ export default function AddEmployeePage() {
               placeholder={placeholder}
               inputMode={name === "pincode" ? "numeric" : "text"}
               maxLength={name === "pincode" ? 6 : undefined}
+              disabled={isPermanent && sameAsCurrent}
             />
           </div>
         ))}
@@ -164,6 +192,7 @@ export default function AddEmployeePage() {
 
   return (
     <div className={styles.page}>
+      {/* PAGE HEADING */}
       <div className={styles.heading}>
         <div>
           <h2>Add New Employee</h2>
@@ -181,7 +210,6 @@ export default function AddEmployeePage() {
 
       <div className={styles.form}>
         {/* STEP INDICATOR */}
-
         <div className={styles.stepper}>
           {steps.map((title, index) => (
             <div
@@ -207,13 +235,9 @@ export default function AddEmployeePage() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          {/* STEP 1: PERSONAL INFORMATION */}
+          {/* STEP 1: PERSONAL */}
 
-          <div
-            id="step-0"
-            className={styles.formSection}
-            hidden={step !== 0}
-          >
+          <div id="step-0" className={styles.formSection} hidden={step !== 0}>
             <div className={styles.sectionHeading}>
               <h3>Personal Information</h3>
               <p>Enter the employees personal and contact details.</p>
@@ -280,43 +304,57 @@ export default function AddEmployeePage() {
                       <option key={group} value={group}>
                         {group}
                       </option>
-                    )
+                    ),
                   )}
                 </select>
               </div>
             </div>
           </div>
 
-          {/* STEP 2: ADDRESS INFORMATION */}
+          {/* STEP 2: ADDRESS */}
 
-          <div
-            id="step-1"
-            className={styles.formSection}
-            hidden={step !== 1}
-          >
+          <div id="step-1" className={styles.formSection} hidden={step !== 1}>
             <div className={styles.sectionHeading}>
               <h3>Address Information</h3>
               <p>Enter the employees current and permanent address.</p>
             </div>
 
+            {/* CURRENT ADDRESS */}
             <div className={styles.addressSection}>
               <h4>Current Address</h4>
+
               {renderAddress("currentAddress")}
             </div>
 
+            {/* PERMANENT ADDRESS */}
             <div className={styles.addressSection}>
-              <h4>Permanent Address</h4>
+              <div className={styles.addressHeader}>
+                <h4>Permanent Address</h4>
+
+                <label className={styles.sameAddressCheckbox}>
+                  <input
+                    type="checkbox"
+                    checked={sameAsCurrent}
+                    onChange={handleSameAddress}
+                  />
+
+                  <span>Same as Current Address</span>
+                </label>
+              </div>
+
+              {sameAsCurrent && (
+                <p className={styles.addressHint}>
+                  <span>✓</span> Permanent address copied from current address.
+                </p>
+              )}
+
               {renderAddress("permanentAddress")}
             </div>
           </div>
 
-          {/* STEP 3: PROFESSIONAL INFORMATION */}
+          {/* STEP 3: PROFESSIONAL */}
 
-          <div
-            id="step-2"
-            className={styles.formSection}
-            hidden={step !== 2}
-          >
+          <div id="step-2" className={styles.formSection} hidden={step !== 2}>
             <div className={styles.sectionHeading}>
               <h3>Professional Information</h3>
               <p>Enter the employees professional details and skills.</p>
@@ -361,13 +399,9 @@ export default function AddEmployeePage() {
             </div>
           </div>
 
-          {/* STEP 4: EMPLOYMENT INFORMATION */}
+          {/* STEP 4: EMPLOYMENT */}
 
-          <div
-            id="step-3"
-            className={styles.formSection}
-            hidden={step !== 3}
-          >
+          <div id="step-3" className={styles.formSection} hidden={step !== 3}>
             <div className={styles.sectionHeading}>
               <h3>Employment Information</h3>
               <p>Enter the employees joining and bench details.</p>
@@ -395,20 +429,30 @@ export default function AddEmployeePage() {
                 />
               </div>
             </div>
+            <div className={styles.field}>
+              <label>Employee Status *</label>
 
+              <select
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                required
+              >
+                <option value="BENCH">Bench</option>
+                <option value="ALLOCATED">Allocated</option>
+                <option value="RESERVED">Reserved</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
             <div className={styles.note}>
-              <strong>Initial Employee Status: BENCH</strong>
-              <p>
-                The employee will initially be registered with BENCH status.
-              </p>
+              <strong>Selected Employee Status: {formData.status}</strong>
+              <p>The employee will be registered with the selected status.</p>
             </div>
           </div>
 
-          {error && (
-            <div className={styles.errorMessage}>
-              {error}
-            </div>
-          )}
+          {/* ERROR MESSAGE */}
+
+          {error && <div className={styles.errorMessage}>{error}</div>}
 
           {/* NAVIGATION BUTTONS */}
 
