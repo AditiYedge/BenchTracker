@@ -1,32 +1,35 @@
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/auth";
 import styles from "./dashboard.module.css";
+import connectDB from "@/lib/mongodb";
+import Employee from "@/models/Employee";
 
-/* ------------------------------------------------------------------
-   DATA – connect this to your database / API.
-   Everything shows 0 / empty until you return real values here.
-------------------------------------------------------------------- */
 async function getDashboardData() {
-  // TODO: replace with real queries, for example:
-  // const totalEmployees = await db.employee.count();
+  await connectDB();
+
+  const [totalEmployees, onBench, reserved, allocated] = await Promise.all([
+    Employee.countDocuments({}),
+    Employee.countDocuments({ status: "BENCH" }),
+    Employee.countDocuments({ status: "RESERVED" }),
+    Employee.countDocuments({ status: "ALLOCATED" }),
+  ]);
+
   return {
-    totalEmployees: 0,
-    onBench: 0,
-    reserved: 0,
-    allocated: 0,
-    // bench breakdown counts (should add up to onBench)
-    available: 0,
+    totalEmployees,
+    onBench,
+    reserved,
+    allocated,
+
+    // Bench breakdown
+    available: onBench,
     interviewScheduled: 0,
     reservedByClient: 0,
-    // arrays of { employee, client, round, date, status }  status: Upcoming | Pending | Confirmed
+
     interviews: [],
-    // arrays of { name, text, date }
     activities: [],
-    // array of { label, value } e.g. { label: "Dec 1", value: 12 }
     trend: [],
   };
 }
-
 /* ------------------------------------------------------------------ */
 
 const svgProps = {
@@ -109,11 +112,16 @@ function Donut({ data }) {
 
   // start position of each slice, calculated without changing any variable
   const starts = slices.map((_, i) =>
-    slices.slice(0, i).reduce((sum, d) => sum + (d.value / sliceTotal) * c, 0)
+    slices.slice(0, i).reduce((sum, d) => sum + (d.value / sliceTotal) * c, 0),
   );
 
   return (
-    <svg viewBox="0 0 160 160" className={styles.donut} role="img" aria-label="Bench breakdown">
+    <svg
+      viewBox="0 0 160 160"
+      className={styles.donut}
+      role="img"
+      aria-label="Bench breakdown"
+    >
       <g transform="rotate(-90 80 80)">
         {slices.map((d, i) => {
           const len = (d.value / sliceTotal) * c;
@@ -144,7 +152,13 @@ function Donut({ data }) {
 
 function TrendChart({ data }) {
   if (data.length < 2) {
-    return <Empty icon="chart" title="No data yet" text="Allocation trends will appear here." />;
+    return (
+      <Empty
+        icon="chart"
+        title="No data yet"
+        text="Allocation trends will appear here."
+      />
+    );
   }
   const W = 520;
   const H = 210;
@@ -154,11 +168,18 @@ function TrendChart({ data }) {
   const ih = H - pad.t - pad.b;
   const x = (i) => pad.l + (i / (data.length - 1)) * iw;
   const y = (v) => pad.t + ih - (v / max) * ih;
-  const line = data.map((d, i) => `${i ? "L" : "M"}${x(i)} ${y(d.value)}`).join(" ");
+  const line = data
+    .map((d, i) => `${i ? "L" : "M"}${x(i)} ${y(d.value)}`)
+    .join(" ");
   const area = `${line} L${x(data.length - 1)} ${pad.t + ih} L${x(0)} ${pad.t + ih} Z`;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={styles.trend} role="img" aria-label="Allocation trend">
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className={styles.trend}
+      role="img"
+      aria-label="Allocation trend"
+    >
       <defs>
         <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#22a35a" stopOpacity="0.22" />
@@ -167,17 +188,42 @@ function TrendChart({ data }) {
       </defs>
       {[0, 10, 20, 30, 40].map((t) => (
         <g key={t}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#e8eeea" strokeDasharray={t ? "3 4" : "0"} />
-          <text x={pad.l - 10} y={y(t) + 4} textAnchor="end" className={styles.axis}>
+          <line
+            x1={pad.l}
+            x2={W - pad.r}
+            y1={y(t)}
+            y2={y(t)}
+            stroke="#e8eeea"
+            strokeDasharray={t ? "3 4" : "0"}
+          />
+          <text
+            x={pad.l - 10}
+            y={y(t) + 4}
+            textAnchor="end"
+            className={styles.axis}
+          >
             {t}
           </text>
         </g>
       ))}
       <path d={area} fill="url(#trendFill)" />
-      <path d={line} fill="none" stroke="#1f8a50" strokeWidth="2.2" strokeLinejoin="round" />
+      <path
+        d={line}
+        fill="none"
+        stroke="#1f8a50"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
       {data.map((d, i) => (
         <g key={d.label}>
-          <circle cx={x(i)} cy={y(d.value)} r="4" fill="#1f8a50" stroke="#fff" strokeWidth="2" />
+          <circle
+            cx={x(i)}
+            cy={y(d.value)}
+            r="4"
+            fill="#1f8a50"
+            stroke="#fff"
+            strokeWidth="2"
+          />
           <text x={x(i)} y={H - 8} textAnchor="middle" className={styles.axis}>
             {d.label}
           </text>
@@ -204,16 +250,39 @@ export default async function DashboardPage() {
   const data = await getDashboardData();
 
   const statistics = [
-    { title: "Total Employees", value: data.totalEmployees, icon: "employees", color: "blue" },
+    {
+      title: "Total Employees",
+      value: data.totalEmployees,
+      icon: "employees",
+      color: "blue",
+    },
     { title: "On Bench", value: data.onBench, icon: "bench", color: "orange" },
-    { title: "Reserved", value: data.reserved, icon: "reserved", color: "purple" },
-    { title: "Allocated", value: data.allocated, icon: "allocated", color: "green" },
+    {
+      title: "Reserved",
+      value: data.reserved,
+      icon: "reserved",
+      color: "purple",
+    },
+    {
+      title: "Allocated",
+      value: data.allocated,
+      icon: "allocated",
+      color: "green",
+    },
   ];
 
   const benchBreakdown = [
     { label: "Available", value: data.available, color: "#14532d" },
-    { label: "Interview Scheduled", value: data.interviewScheduled, color: "#22a35a" },
-    { label: "Reserved by Client", value: data.reservedByClient, color: "#9bdc6b" },
+    {
+      label: "Interview Scheduled",
+      value: data.interviewScheduled,
+      color: "#22a35a",
+    },
+    {
+      label: "Reserved by Client",
+      value: data.reservedByClient,
+      color: "#9bdc6b",
+    },
   ];
 
   const { interviews, activities, trend } = data;
@@ -245,7 +314,6 @@ export default async function DashboardPage() {
               <h3>{item.value}</h3>
               <p>{item.title}</p>
             </div>
-
           </div>
         ))}
       </div>
@@ -255,7 +323,9 @@ export default async function DashboardPage() {
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
             <h3>
-              <span className={styles.panelIcon}><Icon name="chart" /></span>
+              <span className={styles.panelIcon}>
+                <Icon name="chart" />
+              </span>
               Bench Overview
             </h3>
             <a href="/bench" className={styles.link}>
@@ -269,10 +339,16 @@ export default async function DashboardPage() {
             <ul className={styles.legend}>
               {benchBreakdown.map((d) => (
                 <li key={d.label}>
-                  <span className={styles.dot} style={{ background: d.color }} />
+                  <span
+                    className={styles.dot}
+                    style={{ background: d.color }}
+                  />
                   <span className={styles.legendLabel}>{d.label}</span>
                   <strong>{d.value}</strong>
-                  <em>({benchTotal ? Math.round((d.value / benchTotal) * 100) : 0}%)</em>
+                  <em>
+                    ({benchTotal ? Math.round((d.value / benchTotal) * 100) : 0}
+                    %)
+                  </em>
                 </li>
               ))}
             </ul>
@@ -282,7 +358,9 @@ export default async function DashboardPage() {
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
             <h3>
-              <span className={styles.panelIcon}><Icon name="calendar" /></span>
+              <span className={styles.panelIcon}>
+                <Icon name="calendar" />
+              </span>
               Upcoming Interviews
             </h3>
             <a href="/interviews" className={styles.link}>
@@ -291,7 +369,11 @@ export default async function DashboardPage() {
           </div>
 
           {interviews.length === 0 ? (
-            <Empty icon="calendar" title="No upcoming interviews" text="Scheduled interviews will appear here." />
+            <Empty
+              icon="calendar"
+              title="No upcoming interviews"
+              text="Scheduled interviews will appear here."
+            />
           ) : (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
@@ -312,7 +394,9 @@ export default async function DashboardPage() {
                       <td>{row.round}</td>
                       <td>{row.date}</td>
                       <td>
-                        <span className={`${styles.pill} ${styles[row.status.toLowerCase()]}`}>
+                        <span
+                          className={`${styles.pill} ${styles[row.status.toLowerCase()]}`}
+                        >
                           {row.status}
                         </span>
                       </td>
@@ -330,7 +414,9 @@ export default async function DashboardPage() {
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
             <h3>
-              <span className={styles.panelIcon}><Icon name="activity" /></span>
+              <span className={styles.panelIcon}>
+                <Icon name="activity" />
+              </span>
               Recent Activity
             </h3>
             <a href="/interview-history" className={styles.link}>
@@ -339,30 +425,35 @@ export default async function DashboardPage() {
           </div>
 
           {activities.length === 0 ? (
-            <Empty icon="activity" title="No recent activity" text="Employee and interview updates will appear here." />
+            <Empty
+              icon="activity"
+              title="No recent activity"
+              text="Employee and interview updates will appear here."
+            />
           ) : (
-          <ul className={styles.activityList}>
-            {activities.map((a) => (
-              <li key={a.name + a.date}>
-                <span className={styles.avatar}>{initials(a.name)}</span>
-                <div>
-                  <strong>{a.name}</strong>
-                  <p>{a.text}</p>
-                </div>
-                <time>{a.date}</time>
-              </li>
-            ))}
-          </ul>
+            <ul className={styles.activityList}>
+              {activities.map((a) => (
+                <li key={a.name + a.date}>
+                  <span className={styles.avatar}>{initials(a.name)}</span>
+                  <div>
+                    <strong>{a.name}</strong>
+                    <p>{a.text}</p>
+                  </div>
+                  <time>{a.date}</time>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
             <h3>
-              <span className={styles.panelIcon}><Icon name="chart" /></span>
+              <span className={styles.panelIcon}>
+                <Icon name="chart" />
+              </span>
               Allocation Statistics
             </h3>
-            
           </div>
 
           <TrendChart data={trend} />
