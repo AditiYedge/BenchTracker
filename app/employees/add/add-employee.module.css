@@ -1,0 +1,347 @@
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.heading h2 {
+  color: #172b24;
+  font-size: 23px;
+  margin: 0 0 7px;
+}
+
+.heading p {
+  color: #84918b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.backButton {
+  background: white;
+  border: 1px solid #dfe9e2;
+  color: #16834b;
+  border-radius: 8px;
+  padding: 11px 15px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.backButton:hover {
+  background: #f0f8f3;
+}
+
+.form {
+  background: white;
+  border: 1px solid #e9efeb;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(20, 50, 35, 0.03);
+  overflow: hidden;
+}
+
+/* STEP INDICATOR */
+
+.stepper {
+  display: flex;
+  justify-content: space-between;
+  padding: 30px 35px 20px;
+  gap: 10px;
+}
+
+.stepItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.stepCircle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #dfe8e2;
+  background: white;
+  color: #89958d;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.activeStep .stepCircle {
+  background: #16834b;
+  border-color: #16834b;
+  color: white;
+}
+
+.completedStep .stepCircle {
+  background: #e6f5eb;
+  border-color: #16834b;
+  color: #16834b;
+}
+
+.stepTitle {
+  font-size: 11px;
+  color: #98a39c;
+  font-weight: 500;
+}
+
+.activeStep .stepTitle,
+.completedStep .stepTitle {
+  color: #16834b;
+  font-weight: 700;
+}
+
+.progressTrack {
+  height: 4px;
+  background: #edf2ee;
+  margin: 0 35px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #16834b;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+/* FORM CONTENT */
+
+.formSection {
+  padding: 32px 35px;
+  min-height: 280px;
+}
+
+.sectionHeading {
+  margin-bottom: 28px;
+}
+
+.sectionHeading h3 {
+  color: #263b31;
+  font-size: 17px;
+  margin: 0 0 7px;
+}
+
+.sectionHeading p {
+  color: #98a39c;
+  font-size: 12px;
+  margin: 0;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  color: #43564b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dfe8e2;
+  border-radius: 7px;
+  padding: 11px 12px;
+  background: white;
+  color: #263b31;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.field input,
+.field select {
+  height: 43px;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #a5afa9;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: #16834b;
+  box-shadow: 0 0 0 3px rgba(22, 131, 75, 0.08);
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.hint {
+  color: #98a39c;
+  font-size: 10px;
+}
+
+/* ADDRESS */
+
+.addressSection {
+  margin-bottom: 30px;
+}
+
+.addressSection:last-child {
+  margin-bottom: 0;
+}
+
+.addressSection h4 {
+  color: #16834b;
+  font-size: 13px;
+  margin: 0 0 17px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edf1ee;
+}
+
+.note {
+  margin-top: 25px;
+  padding: 15px;
+  border-radius: 8px;
+  background: #eff8f2;
+  color: #16834b;
+  font-size: 12px;
+}
+
+.note p {
+  margin: 6px 0 0;
+  color: #668071;
+}
+
+/* BUTTONS */
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 35px;
+  background: #fbfdfb;
+  border-top: 1px solid #edf1ee;
+}
+
+.previousButton,
+.cancelButton,
+.nextButton,
+.submitButton {
+  padding: 11px 19px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.previousButton,
+.cancelButton {
+  background: white;
+  border: 1px solid #dfe8e2;
+  color: #52645a;
+}
+
+.nextButton,
+.submitButton {
+  background: #16834b;
+  color: white;
+  border: 1px solid #16834b;
+}
+
+.nextButton:hover,
+.submitButton:hover {
+  background: #116b3c;
+}
+
+.previousButton:hover,
+.cancelButton:hover {
+  background: #f3f6f4;
+}
+
+.submitButton:disabled,
+.previousButton:disabled,
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorMessage {
+  margin: 0 35px 15px;
+  padding: 12px 14px;
+  background: #fff0f0;
+  border: 1px solid #f3cccc;
+  color: #c0392b;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .stepper {
+    padding: 24px 12px 18px;
+    gap: 3px;
+  }
+
+  .stepTitle {
+    font-size: 9px;
+  }
+
+  .stepCircle {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .progressTrack {
+    margin: 0 15px;
+  }
+
+  .formSection {
+    padding: 25px 18px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+
+  .formActions {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+}
