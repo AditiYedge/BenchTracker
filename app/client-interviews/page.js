@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -67,6 +66,21 @@ export default function ClientInterviewsPage() {
             Manage employee interviews with different clients.
           </p>
         </div>
+
+        <Link
+          href="/client-interviews/add"
+          style={{
+            background: "#15803d",
+            color: "#ffffff",
+            padding: "11px 18px",
+            borderRadius: "7px",
+            textDecoration: "none",
+            fontSize: "14px",
+            fontWeight: 600,
+          }}
+        >
+          + Start New Interview
+        </Link>
       </div>
 
       {loading ? (
@@ -139,29 +153,19 @@ export default function ClientInterviewsPage() {
 
                 return (
                   <tr key={interview._id}>
-                    <td style={cellStyle}>
-                      {employee?.employeeId || "-"}
-                    </td>
+                    <td style={cellStyle}>{employee?.employeeId || "-"}</td>
 
-                    <td style={cellStyle}>
-                      {employee?.name || "-"}
-                    </td>
+                    <td style={cellStyle}>{employee?.name || "-"}</td>
 
-                    <td style={cellStyle}>
-                      {interview.clientName}
-                    </td>
+                    <td style={cellStyle}>{interview.clientName}</td>
 
-                    <td style={cellStyle}>
-                      {interview.jobRole}
-                    </td>
+                    <td style={cellStyle}>{interview.jobRole}</td>
 
                     <td style={cellStyle}>
                       {formatDate(interview.processStartDate)}
                     </td>
 
-                    <td style={cellStyle}>
-                      {interview.rounds?.length || 0}
-                    </td>
+                    <td style={cellStyle}>{interview.rounds?.length || 0}</td>
 
                     <td style={cellStyle}>
                       <span

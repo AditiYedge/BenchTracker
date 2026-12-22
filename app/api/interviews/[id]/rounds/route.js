@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
@@ -15,7 +14,7 @@ export async function POST(request, { params }) {
     if (!admin) {
       return NextResponse.json(
         { success: false, message: "Unauthorized." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -24,7 +23,7 @@ export async function POST(request, { params }) {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
         { success: false, message: "Invalid interview ID." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -63,7 +62,7 @@ export async function POST(request, { params }) {
           success: false,
           message: "Please provide valid interview round details.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -72,17 +71,22 @@ export async function POST(request, { params }) {
     if (!interview) {
       return NextResponse.json(
         { success: false, message: "Interview process not found." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
-    if (!interview.isActiveProcess) {
+    const closedStatuses = ["REJECTED", "CANCELLED"];
+
+    if (
+      interview.isActiveProcess === false ||
+      closedStatuses.includes(interview.processStatus)
+    ) {
       return NextResponse.json(
         {
           success: false,
           message: "This interview process is already closed.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -103,7 +107,7 @@ export async function POST(request, { params }) {
 
     const updatedInterview = await Interview.findById(id).populate(
       "employee",
-      "employeeId name email designation status"
+      "employeeId name email designation status",
     );
 
     return NextResponse.json({
@@ -119,7 +123,7 @@ export async function POST(request, { params }) {
         success: false,
         message: "Unable to add interview round.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
