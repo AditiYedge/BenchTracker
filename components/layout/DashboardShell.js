@@ -104,10 +104,14 @@ function Icon({ name, className }) {
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: "dashboard", subtitle: "Overview of your workforce and bench activity" },
   { name: "Employees", href: "/employees", icon: "employees", subtitle: "Manage your team members" },
-  { name: "Bench Management", href: "/bench", icon: "bench", subtitle: "Track employees available for allocation" },
+  { name: "Employee Management", href: "/bench", icon: "bench", subtitle: "Track employees available for allocation" },
   { name: "Clients", href: "/clients", icon: "clients", subtitle: "Manage client accounts and contacts" },
-  { name: "Client Interviews", href: "/interviews", icon: "interviews", subtitle: "Schedule and track upcoming interviews" },
-  { name: "Interview History", href: "/interview-history", icon: "history", subtitle: "Review past interviews and outcomes" },
+  {
+    name: "Client Interviews",
+    href: "/client-interviews",
+    icon: "interviews",
+    subtitle: "Schedule and track upcoming interviews"
+  }, { name: "Interview History", href: "/interview-history", icon: "history", subtitle: "Review past interviews and outcomes" },
   { name: "Project Allocation", href: "/allocations", icon: "allocations", subtitle: "Assign employees to projects" },
   { name: "Reports", href: "/reports", icon: "reports", subtitle: "Insights and workforce analytics" },
 ];
@@ -240,10 +244,10 @@ export default function DashboardShell({ children, admin }) {
               <span>{admin.email}</span>
             </div>
           </div>
-      </header>
+        </header>
 
-      <section className={styles.content}>{children}</section>
-    </main>
+        <section className={styles.content}>{children}</section>
+      </main>
     </div >
   );
 }
