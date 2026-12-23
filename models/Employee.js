@@ -26,6 +26,7 @@ const addressSchema = new mongoose.Schema(
       type: Number,
       default: "",
       trim: true,
+      required: true,
     },
   },
   { _id: false },
@@ -55,7 +56,7 @@ const employeeSchema = new mongoose.Schema(
     },
 
     contactNumber: {
-      type: String,
+      type: Number,
       required: true,
       match: [/^[0-9]{10}$/, "Contact number must be exactly 10 digits."],
     },
@@ -63,6 +64,7 @@ const employeeSchema = new mongoose.Schema(
     bloodGroup: {
       type: String,
       default: "",
+      required: true,
     },
 
     currentAddress: {
@@ -84,11 +86,13 @@ const employeeSchema = new mongoose.Schema(
     skills: {
       type: [String],
       default: [],
+      required: true,
     },
 
     designation: {
       type: String,
       default: "",
+      required: true,
     },
 
     joiningDate: {
@@ -105,6 +109,7 @@ const employeeSchema = new mongoose.Schema(
       type: String,
       enum: ["BENCH", "RESERVED", "ALLOCATED", "INACTIVE"],
       default: "BENCH",
+      required: true,
     },
 
     createdBy: {

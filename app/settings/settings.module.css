@@ -1,0 +1,160 @@
+.container {
+  width: 100%;
+  padding: 24px;
+}
+
+.heading {
+  margin-bottom: 25px;
+}
+
+.heading h1 {
+  font-size: 25px;
+  font-weight: 700;
+  color: #183b2b;
+  margin-bottom: 7px;
+}
+
+.heading p {
+  color: #718078;
+  font-size: 14px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5eee8;
+  border-radius: 12px;
+  padding: 25px;
+  max-width: 850px;
+}
+
+.cardHeader {
+  margin-bottom: 25px;
+}
+
+.cardHeader h2 {
+  font-size: 18px;
+  color: #183b2b;
+  margin-bottom: 6px;
+}
+
+.cardHeader p {
+  font-size: 13px;
+  color: #849189;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: #77847c;
+  margin-bottom: 9px;
+}
+
+.field p {
+  font-size: 15px;
+  font-weight: 600;
+  color: #263b30;
+}
+
+.active {
+  display: inline-block;
+  color: #16834b;
+  background: #e8f7ee;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .details {
+    grid-template-columns: 1fr;
+  }
+
+  .container {
+    padding: 15px;
+  }
+}
+
+.editButton {
+  margin-top: 18px;
+  padding: 10px 20px;
+  background: #176b45;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editButton:hover {
+  background: #105536;
+}
+
+.editForm {
+  margin-top: 20px;
+  max-width: 500px;
+}
+
+.inputGroup {
+  margin-bottom: 18px;
+}
+
+.inputGroup label {
+  display: block;
+  margin-bottom: 8px;
+  color: #52645a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.inputGroup input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce6df;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+}
+
+.inputGroup input:focus {
+  border-color: #238354;
+}
+
+.formActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.formActions button {
+  padding: 10px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #176b45;
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.formActions button:last-child {
+  background: #e9eeeb;
+  color: #34483b;
+}
+
+.formActions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 13px;
+  color: #176b45;
+}
