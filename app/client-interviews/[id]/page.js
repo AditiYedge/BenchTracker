@@ -11,8 +11,16 @@ export default function InterviewDetailsPage() {
   const [interview, setInterview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [editSaving, setEditSaving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+
+  const [editForm, setEditForm] = useState({
+    clientName: "",
+    jobRole: "",
+    processStartDate: "",
+  });
 
   const [round, setRound] = useState({
     roundName: "",

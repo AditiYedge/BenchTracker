@@ -57,7 +57,7 @@ export default function EditEmployeePage() {
           currentAddress: {
             ...emptyAddress,
             ...(typeof data.currentAddress === "object" &&
-            data.currentAddress !== null
+              data.currentAddress !== null
               ? data.currentAddress
               : {}),
           },
@@ -65,7 +65,7 @@ export default function EditEmployeePage() {
           permanentAddress: {
             ...emptyAddress,
             ...(typeof data.permanentAddress === "object" &&
-            data.permanentAddress !== null
+              data.permanentAddress !== null
               ? data.permanentAddress
               : {}),
           },
@@ -336,11 +336,12 @@ function Field({
     <div className={styles.detailItem}>
       <label htmlFor={name}>{label}</label>
 
+
       <input
         id={name}
         name={name}
         type={type}
-        value={value}
+        value={value ?? ""} 
         onChange={onChange}
         required={required}
       />
