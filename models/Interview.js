@@ -53,7 +53,44 @@ const interviewRoundSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+const decisionHistorySchema = new mongoose.Schema(
+    {
+        decision: {
+            type: String,
+            enum: [
+                "SELECTED",
+                "REJECTED",
+                "ON_HOLD",
+                "CANCELLED",
+            ],
+            required: true,
+        },
 
+        feedback: {
+            type: String,
+            default: "",
+            trim: true,
+        },
+
+        remarks: {
+            type: String,
+            default: "",
+            trim: true,
+        },
+
+        decisionDate: {
+            type: Date,
+            default: Date.now,
+        },
+
+        recordedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Admin",
+            required: true,
+        },
+    },
+    { timestamps: true }
+);
 const interviewSchema = new mongoose.Schema(
     {
         employee: {
@@ -115,6 +152,10 @@ const interviewSchema = new mongoose.Schema(
         finalDecisionDate: {
             type: Date,
             default: null,
+        },
+        decisionHistory: {
+            type: [decisionHistorySchema],
+            default: [],
         },
 
         createdBy: {
